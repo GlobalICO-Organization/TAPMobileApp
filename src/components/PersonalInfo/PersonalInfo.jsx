@@ -10,7 +10,7 @@ import {
   CircularProgress,
   FormControlLabel,
 } from '@material-ui/core'
-import { formatPhoneNumber } from 'react-phone-number-input'
+import { formatPhoneNumberIntl } from 'react-phone-number-input'
 import { makeStyles, withStyles } from '@material-ui/core/styles'
 import { useHistory, useParams } from 'react-router-dom'
 import { setRouteData } from '../../redux/slice/routeDataSlice'
@@ -95,7 +95,7 @@ const PersonalInfo = () => {
       permanentState: '',
       permanentZipCode: '',
       permanentCountry: '',
-      contactNumber: userData.contactNumber ? userData.contactNumber : ' ',
+      contactNumber: userData.contactNumber ? String(userData.contactNumber).replace(/\D/g, '') : '',
       email: userData.email ? userData.email : ' ',
       dob: userData.dob ? userData.dob : ''
     },
@@ -723,9 +723,11 @@ const PersonalInfo = () => {
                 label="Contact Number"
                 variant="outlined"
                 onBlur={formik.handleBlur}
-                value={formatPhoneNumber("+" + formik.values.contactNumber)}
+                type="tel"
+                value={formik.values.contactNumber ? (formatPhoneNumberIntl('+' + formik.values.contactNumber) || '+' + formik.values.contactNumber) : ''}
                 error={formik.touched.contactNumber ? formik.errors?.contactNumber : false}
-                onChange={formik.handleChange}
+                // Store digits only (country code included, without '+'); show formatted when valid
+                onChange={(e) => formik.setFieldValue('contactNumber', e.target.value.replace(/\D/g, ''))}
               />
             </Grid>
 
