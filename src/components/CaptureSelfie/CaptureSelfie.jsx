@@ -159,12 +159,20 @@ const CaptureSelfie = () => {
   };
 
   const handleFileUpload = (target) => {
-    if (target.files) {
-      if (target.files.length !== 0) {
-        const file = target.files[0]
-        getBase64(file, (r) => setSelfie(r))
-      }
+    if (target.files && target.files.length !== 0) {
+      const file = target.files[0]
+      if (!file.type.startsWith('image/')) return
+      getBase64(file, (r) => {
+        // Stop the camera if it is running so the preview screen is shown
+        if (videoStream) {
+          videoStream.getTracks().forEach((track) => track.stop())
+          setVideoStream(null)
+        }
+        setSelfie(r)
+      })
     }
+    // Reset so the same file can be selected again after Retry
+    target.value = ''
   }
 
   const capturePhoto = () => {
@@ -225,8 +233,7 @@ const CaptureSelfie = () => {
             >
               <h2>
                 <b>
-                  {!isMobile && 'Instruction to Upload your Selfie'}
-                  {isMobile && 'Instruction to Capture your Selfie'}
+                  Instruction to Capture or Upload your Selfie
                 </b>
               </h2>
             </Grid>
@@ -296,15 +303,7 @@ const CaptureSelfie = () => {
               className={classes.item}
             >
 
-              <input
-                accept="image/*"
-                className={classes.input}
-                id="icon-button-file"
-                type="file"
-                capture="user"
-                onChange={(e) => handleFileUpload(e.target)}
-              />
-              {/*<label className={classes.label} htmlFor="icon-button-file">
+              <label className={classes.label} htmlFor="upload-selfie">
                 <Button
                   fullWidth
                   className={classes.button}
@@ -314,7 +313,7 @@ const CaptureSelfie = () => {
                 >
                   Upload
                 </Button>
-              </label>*/}
+              </label>
               <Button
                 fullWidth
                 className={classes.button}
@@ -424,11 +423,28 @@ const CaptureSelfie = () => {
             >
               Capture Photo
             </Button>
+            <label htmlFor="upload-selfie" style={{ marginLeft: '16px' }}>
+              <Button
+                variant="outlined"
+                component="span"
+                className={classes.button}
+              >
+                Upload
+              </Button>
+            </label>
           </div>
         </div>
       )}
 
       <canvas ref={canvasRef} style={{ display: 'none' }} />
+
+      <input
+        accept="image/*"
+        className={classes.input}
+        id="upload-selfie"
+        type="file"
+        onChange={(e) => handleFileUpload(e.target)}
+      />
       {
         processing && <Grid
           container
